@@ -264,6 +264,11 @@ class SinkUrlAllowlist:
                 "(no local fallback). Set it to a cloud URI such as 's3://bucket/prefix/'.",
                 status_code=400,
             )
+        if not isinstance(uri, str):
+            raise PolicyError(
+                "store_params.storage_uri must be a string URI.",
+                status_code=400,
+            )
         if not self.storage_uri_schemes:
             raise PolicyError(
                 "store_params: storage sinks are disabled on this service. "
@@ -286,6 +291,11 @@ class SinkUrlAllowlist:
             # in service mode that's almost certainly a mistake. Reject.
             raise PolicyError(
                 "webhook_params.endpoint_url is required in service run_mode.",
+                status_code=400,
+            )
+        if not isinstance(url, str):
+            raise PolicyError(
+                "webhook_params.endpoint_url must be a string URL.",
                 status_code=400,
             )
         if not self.webhook_url_prefixes:
@@ -318,6 +328,11 @@ class SinkUrlAllowlist:
             raise PolicyError(
                 "vdb_upload_params.vdb_kwargs must include a remote 'lancedb_uri' "
                 "(local LanceDB paths are not reachable from worker pods).",
+                status_code=400,
+            )
+        if not isinstance(uri, str):
+            raise PolicyError(
+                "vdb_upload_params.vdb_kwargs.lancedb_uri must be a string URI.",
                 status_code=400,
             )
         if "*" in self.vdb_uri_schemes:
@@ -410,7 +425,18 @@ class PipelineOverridesPolicy:
             base_stages = base_stages | _SINK_STAGES
         if self.caption_enabled:
             base_stages = base_stages | _CAPTION_STAGE
-        self.allowed_stages = allowed_stages if allowed_stages is not None else base_stages
+        if allowed_stages is not None:
+            allowed_stages = frozenset(allowed_stages)
+            disallowed = allowed_stages - base_stages
+            if disallowed:
+                raise ValueError(
+                    f"pipeline_overrides.allowed_stages contains stages not enabled "
+                    f"by the service configuration: {sorted(disallowed)}. "
+                    "Enable the corresponding sinks/caption feature or remove them."
+                )
+            self.allowed_stages = allowed_stages
+        else:
+            self.allowed_stages = base_stages
         self.allowed_extract_keys = _DEFAULT_ALLOWED_EXTRACT_KEYS | extra_extract_keys
         self.allowed_embed_keys = _DEFAULT_ALLOWED_EMBED_KEYS | extra_embed_keys
         self.allowed_dedup_keys = _DEFAULT_ALLOWED_DEDUP_KEYS | extra_dedup_keys

@@ -223,7 +223,10 @@ def test_legacy_pipeline_payload_accepts_bulk_result_flags() -> None:
 def test_execute_time_result_schema_overrides_stored_spec_value() -> None:
     ing = ServiceIngestor(base_url="http://example:7670")
     ing._pipeline_spec["result_schema"] = "compact"
-    assert ing._pipeline_payload(result_schema="legacy") is None
+    payload = ing._pipeline_payload(result_schema="legacy")
+    assert payload is not None
+    assert payload["result_schema"] == "legacy"
+    assert PipelineSpec.model_validate(payload).result_schema == "legacy"
 
 
 def test_extract_mode_only_omits_extract_params() -> None:

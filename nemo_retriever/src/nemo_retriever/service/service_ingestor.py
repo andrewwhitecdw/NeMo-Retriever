@@ -883,6 +883,7 @@ class ServiceIngestor(ingestor):
             if uri is not None:
                 _require_remote_uri(uri, "vdb_upload", "vdb_kwargs.lancedb_uri")
         self._pipeline_spec["vdb_upload_params"] = params_dict
+        self._record_stage("vdb_upload")
         return self
 
     def _upload_sidecar(self, meta_df: Any) -> str:

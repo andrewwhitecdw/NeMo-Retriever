@@ -707,6 +707,7 @@ def validate_pipeline_spec(
         for source_type, cfg in spec.split_config.items():
             if not isinstance(cfg, dict):
                 continue
+            _scrub_trust_sensitive(cfg, f"split[{source_type}]")
             _enforce_allowlist(cfg, policy.allowed_split_keys, f"split[{source_type}]", mode=policy.mode)
 
     # Sink URL allowlists — gatekeep destinations regardless of allowlist mode.

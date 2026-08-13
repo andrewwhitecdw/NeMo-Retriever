@@ -159,6 +159,23 @@ _service_warmup_state: dict[str, Any] = {
 }
 
 
+def _replace_warmup_target(
+    old_executor: ProcessPoolExecutor,
+    new_executor: ProcessPoolExecutor,
+    num_workers: int,
+) -> None:
+    """Replace *old_executor*'s warmup target with *new_executor*'s.
+
+    The global warmup-target list is shared by realtime and batch pools,
+    so the broken pool's entry must be removed individually rather than
+    clearing the whole list.
+    """
+    _executor_warmup_targets[:] = [
+        (e, n) for (e, n) in _executor_warmup_targets if e is not old_executor
+    ]
+    _executor_warmup_targets.append((new_executor, num_workers))
+
+
 def _pool_worker_initializer(warmup_spec_json: str) -> None:
     """Process-pool child initializer — loads HF models when warmup is enabled."""
     if not warmup_spec_json:
@@ -1127,8 +1144,7 @@ def _make_work_fn(
             executor_ref[0] = new_executor
             _process_executors.append(new_executor)
             if warmup_spec_json:
-                _executor_warmup_targets.clear()
-                _executor_warmup_targets.append((new_executor, num_workers))
+                _replace_warmup_target(old, new_executor, num_workers)
                 try:
                     warmup_process_pool_workers()
                 except Exception:

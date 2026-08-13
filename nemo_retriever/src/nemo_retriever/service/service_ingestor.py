@@ -1300,9 +1300,19 @@ class ServiceIngestor(ingestor):
             elif event_type == "upload_failed":
                 fname = evt.get("filename", "?")
                 error = evt.get("error", "unknown")
+                documents_failed += 1
                 result.failures.append((fname, f"upload failed: {error}"))
+                result.append(evt)
+                print(
+                    f"\r  Job {result.job_id or '?'}  |  "
+                    f"Uploaded: {total_uploaded}  |  "
+                    f"Completed: {documents_completed}  |  "
+                    f"Failed: {documents_failed}",
+                    end="",
+                    flush=True,
+                )
 
-        if total_uploaded > 0:
+        if total_uploaded > 0 or documents_completed > 0 or documents_failed > 0:
             print()
 
         result.document_ids = list(self._document_ids)

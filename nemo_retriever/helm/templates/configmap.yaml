@@ -196,7 +196,7 @@ resources:
 
 auth:
   enabled: {{ .Values.serviceConfig.auth.enabled }}
-  api_token: {{ .Values.serviceConfig.auth.apiToken | default "null" }}
+  api_token: {{ if .Values.serviceConfig.auth.apiToken }}{{ .Values.serviceConfig.auth.apiToken | quote }}{{ else }}null{{ end }}
   default_scope: {{ .Values.serviceConfig.auth.defaultScope | quote }}
   allow_unscoped_dev: {{ .Values.serviceConfig.auth.allowUnscopedDev }}
   header_name: {{ .Values.serviceConfig.auth.headerName | quote }}

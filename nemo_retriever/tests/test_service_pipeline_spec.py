@@ -331,13 +331,8 @@ def test_policy_rejects_client_nemotron_parse_model_override() -> None:
         validate_pipeline_spec(spec, policy)
 
 
-def test_future_phase_methods_raise_informative_error() -> None:
-    """Methods deferred to follow-up phases still produce a clear error.
-
-    ``store`` / ``webhook`` / ``vdb_upload`` (sinks) moved out in Phase 2,
-    ``save_to_disk`` in Phase 3, ``caption`` in Phase 4, ``vdb_upload``
-    sidecar metadata in Phase 6. ``udf`` is the only remaining stub.
-    """
+def test_udf_raises_informative_phase_error() -> None:
+    """The ``udf`` stub still produces a clear not-implemented error."""
     ing = ServiceIngestor(base_url="http://example:7670")
     with pytest.raises(NotImplementedError, match="Phase 5"):
         ing.udf("noop")

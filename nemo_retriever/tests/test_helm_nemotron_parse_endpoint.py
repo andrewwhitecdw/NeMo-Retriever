@@ -21,6 +21,7 @@ VALUES_PATH = CHART_DIR / "values.yaml"
 CONFIGMAP_PATH = CHART_DIR / "templates" / "configmap.yaml"
 PARSE_SERVICE = "nemotron-parse"
 PARSE_PATH = "/v1/chat/completions"
+LOCAL_PARSE_ENDPOINT = f"http://{PARSE_SERVICE}:8000{PARSE_PATH}"
 
 
 def _helm_template(
@@ -81,7 +82,7 @@ def test_helm_template_autowires_operator_parse_endpoint() -> None:
         ("--set", "nimOperator.nemotron_parse.enabled=true"),
         api_versions=("apps.nvidia.com/v1alpha1",),
     )
-    assert f'nemotron_parse_invoke_url: "http://{PARSE_SERVICE}:8000{PARSE_PATH}"' in rendered
+    assert f'nemotron_parse_invoke_url: "{LOCAL_PARSE_ENDPOINT}"' in rendered
     assert "nemotron_parse_model: null" in rendered
 
 
@@ -113,5 +114,5 @@ def test_helm_template_parse_endpoint_renders_in_split_mode() -> None:
         ),
         api_versions=("apps.nvidia.com/v1alpha1",),
     )
-    expected = f"http://{PARSE_SERVICE}:8000{PARSE_PATH}"
+    expected = LOCAL_PARSE_ENDPOINT
     assert rendered.count(expected) >= 3

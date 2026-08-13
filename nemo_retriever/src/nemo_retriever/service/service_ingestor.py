@@ -1549,7 +1549,7 @@ class ServiceIngestor(ingestor):
         from concurrent.futures import ThreadPoolExecutor
 
         executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ServiceIngestorAsync")
-        return executor.submit(
+        future = executor.submit(
             self.ingest,
             return_failures=return_failures,
             return_traces=return_traces,
@@ -1558,6 +1558,8 @@ class ServiceIngestor(ingestor):
             return_embeddings=return_embeddings,
             return_images=return_images,
         )
+        future.add_done_callback(lambda _: executor.shutdown(wait=False))
+        return future
 
     # ------------------------------------------------------------------
     # Status & document-counter accessors

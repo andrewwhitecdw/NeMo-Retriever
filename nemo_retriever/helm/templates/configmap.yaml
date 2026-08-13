@@ -72,7 +72,7 @@ inherits the NIMService resource name, so the mapping is fixed:
 {{- if and (not $llmModel) $llmOperatorAPIBase -}}
 {{- $llmModel = $ctx.Values.nimOperator.answer_llm.model | default "" -}}
 {{- end -}}
-{{- $llmEnabled := or $ctx.Values.serviceConfig.llm.enabled $llmAPIBase -}}
+{{- $llmEnabled := or (default false $ctx.Values.serviceConfig.llm.enabled) (ne $llmAPIBase "") -}}
 {{- $llmRagSystemPromptPrefix := $ctx.Values.serviceConfig.llm.ragSystemPromptPrefix | default "" -}}
 {{- if and (not $llmRagSystemPromptPrefix) $llmOperatorAPIBase -}}
 {{- $llmRagSystemPromptPrefix = $ctx.Values.nimOperator.answer_llm.ragSystemPromptPrefix | default "" -}}

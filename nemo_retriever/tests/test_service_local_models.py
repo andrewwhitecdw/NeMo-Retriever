@@ -147,10 +147,10 @@ def test_resolve_embed_params_accepts_local_without_url() -> None:
 
 def test_service_config_loads_local_models_from_dict() -> None:
     cfg = ServiceConfig(
-        local_models=LocalModelsConfig(
-            enabled=True,
-            embed=LocalEmbedConfig(local_ingest_embed_backend="vllm"),
-        )
+        local_models={
+            "enabled": True,
+            "embed": {"local_ingest_embed_backend": "vllm"},
+        }
     )
     assert cfg.local_models.enabled is True
     assert cfg.local_models.embed.local_ingest_embed_backend == "vllm"

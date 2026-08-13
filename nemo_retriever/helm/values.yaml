@@ -183,9 +183,12 @@ service:
   # Set service.installFfmpeg=true to install ffmpeg/ffprobe in the service
   # container at startup by setting INSTALL_FFMPEG=true for the entrypoint.
   # This requires package-repository network egress, a writable root
-  # filesystem, and security policy that allows the image's scoped sudo use.
+  # filesystem, and a security policy that allows the image's scoped sudo
+  # use. Because the chart defaults to a non-root, unprivileged
+  # container (runAsUser: 1000, no elevated securityContext), leave this
+  # disabled unless you explicitly grant the required privileges.
   # Do not also set INSTALL_FFMPEG manually in service.env.
-  installFfmpeg: true
+  installFfmpeg: false
 
   # OpenTelemetry env defaults for the retriever service container.
   otel:

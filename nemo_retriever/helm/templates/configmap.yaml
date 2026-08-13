@@ -58,7 +58,8 @@ inherits the NIMService resource name, so the mapping is fixed:
        generated service config and `caption_enabled` stays false.
 */}}
 {{- $captionModelName := $ctx.Values.serviceConfig.nimEndpoints.captionModelName | default "" -}}
-{{- if and (not $captionModelName) $captionURL -}}
+{{- $captionModelSet := hasKey ($ctx.Values.serviceConfig.nimEndpoints | default (dict)) "captionModelName" -}}
+{{- if and (not $captionModelName) (not $captionModelSet) $captionURL -}}
 {{- $captionModelName = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" -}}
 {{- end -}}
 {{- $audioGrpcEndpoint := $ctx.Values.serviceConfig.nimEndpoints.audioGrpcEndpoint | default "" -}}

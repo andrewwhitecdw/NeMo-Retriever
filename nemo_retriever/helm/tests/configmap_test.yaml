@@ -1,0 +1,17 @@
+suite: configmap rendering
+templates:
+  - templates/configmap.yaml
+tests:
+  - it: renders standalone mode ConfigMap
+    set:
+      topology.mode: standalone
+    asserts:
+      - isKind:
+          of: ConfigMap
+
+  - it: renders split mode with three role ConfigMaps
+    set:
+      topology.mode: split
+    asserts:
+      - hasDocuments:
+          count: 3

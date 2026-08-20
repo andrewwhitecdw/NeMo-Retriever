@@ -213,6 +213,7 @@ jobs:
         with:
           path: nemo-retriever-src
           sparse-checkout: docs/publish/index.html
+          sparse-checkout-cone-mode: false
 
       - name: Upload retriever root index.html
         if: needs.resolve.outputs.dry_run == 'false'

@@ -1039,6 +1039,8 @@ def _make_work_fn(
     PDFium thread-safety issues (the C library has global mutable state
     that corrupts under concurrent thread access).
     """
+    is_realtime = label.lower() == "realtime"
+
     extract_params = build_extract_params(config.nim_endpoints, config.local_models)
     embed_params = build_embed_params(config.nim_endpoints, config.local_models)
     caption_params = build_caption_params(config.nim_endpoints)
@@ -1049,7 +1051,7 @@ def _make_work_fn(
         vectordb_url = config.vectordb.vectordb_url
         logger.info("VectorDB write enabled for %s workers → %s", label, vectordb_url)
 
-    num_workers = config.pipeline.realtime_workers if label.lower() == "realtime" else config.pipeline.batch_workers
+    num_workers = config.pipeline.realtime_workers if is_realtime else config.pipeline.batch_workers
     max_tasks_per_child = _resolve_max_tasks_per_child(config.local_models)
     warmup_spec_json = _build_pool_warmup_spec_json(
         config.local_models,
@@ -1090,7 +1092,7 @@ def _make_work_fn(
         "pool": {
             "workers": num_workers,
             "queue_size": (
-                config.pipeline.realtime_queue_size if label.lower() == "realtime" else config.pipeline.batch_queue_size
+                config.pipeline.realtime_queue_size if is_realtime else config.pipeline.batch_queue_size
             ),
             "max_tasks_per_child": max_tasks_per_child,
         },
